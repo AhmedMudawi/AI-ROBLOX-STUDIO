@@ -43,7 +43,7 @@ python -m ai_roblox_studio.cli --daily-two --minutes 8 --output "$OUTPUT_DIR"
 
 ## Kaggle
 
-1. ارفع المستودع إلى GitHub، ثم أنشئ دفتر Kaggle من ملف `notebooks/AI_ROBLOX_STUDIO.ipynb` أو انسخ خلاياه.
+1. افتح المستودع [AI-ROBLOX-STUDIO على GitHub](https://github.com/AhmedMudawi/AI-ROBLOX-STUDIO)، ثم أنشئ دفتر Kaggle من ملف `notebooks/AI_ROBLOX_STUDIO.ipynb` أو انسخ خلاياه.
 2. فعّل الإنترنت في إعدادات الدفتر عند الحاجة لتثبيت الاعتمادات أو استخدام TTS/API. المسار المحلي لا يحتاج إنترنت بعد تثبيت الحزم.
 3. ارفع سر `OPENAI_API_KEY` (اختياري) في Kaggle Secrets. لا تحفظ المفتاح ضمن الدفتر.
 4. اربط Google Drive أو وجه `OUTPUT_DIR` إلى وجهة تخزين دائم مدعومة ومركبة في الجلسة. تحقق من وجود ملف MP4 بعد كل جلسة.
@@ -52,7 +52,7 @@ python -m ai_roblox_studio.cli --daily-two --minutes 8 --output "$OUTPUT_DIR"
 
 ## إعداد GitHub
 
-أنشئ مستودعاً خاصاً أو عاماً باسم `AI-ROBLOX-STUDIO` من حسابك، ثم ارفع محتويات هذا المجلد عبر واجهة GitHub أو `git push`. لا يوجد اتصال GitHub موثق في بيئة التنفيذ الحالية ولا أداة لإنشاء مستودع جديد من هنا، لذلك لم يتم رفع الملفات أو إنشاء مستودع نيابة عنك.
+نُشرت ملفات المصدر والدفتر والتوثيق في [AhmedMudawi/AI-ROBLOX-STUDIO](https://github.com/AhmedMudawi/AI-ROBLOX-STUDIO). ملف فيديو العينة `sample_1080p.mp4` متاح في مساحة العمل المحلية، ولم يُرفق بالمستودع.
 
 ## الترخيص وسلامة الأصول
 
