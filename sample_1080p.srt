@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:00,500
+Mira: A strange beacon flickers over the harbor.
+
+2
+00:00:00,500 --> 00:00:01,000
+Tavi: Mira and Tavi build a small rover to trace it.
+
+3
+00:00:01,000 --> 00:00:01,500
+Mira: A storm scatters the map across the skybridge.
+
+4
+00:00:01,500 --> 00:00:02,000
+Tavi: The friends work together to restore the signal.
+
+5
+00:00:02,000 --> 00:00:02,500
+Mira: A hidden garden lights up beneath the tower.
+
+6
+00:00:02,500 --> 00:00:03,000
+Tavi: They bring the beacon home and share its message.
