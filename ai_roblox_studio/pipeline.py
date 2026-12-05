@@ -80,6 +80,11 @@ def _srt(scenes, target):
     target.write_text("\n".join(rows),encoding="utf-8")
 
 def render(job: dict, output_dir: str|Path, quality="1080p", voice="none", renderer="auto") -> dict:
+    if renderer == "remotion-demo":
+        from .remotion_engine import render_demo
+        return render_demo(output_dir)
+    if renderer not in ("auto", "blender", "cards"):
+        raise ValueError("renderer must be auto, blender, cards, or remotion-demo")
     out=Path(output_dir).resolve(); out.mkdir(parents=True,exist_ok=True); jid=job.get("id",uuid.uuid4().hex[:10]); folder=out/jid
     folder.mkdir(parents=True,exist_ok=True); refs=folder/"references"; refs.mkdir(exist_ok=True)
     for c in job["characters"]: make_reference(refs/(c["name"].lower()+".png"),c["name"],c["color"])
@@ -90,7 +95,6 @@ def render(job: dict, output_dir: str|Path, quality="1080p", voice="none", rende
     blender=shutil.which("blender")
     if renderer=="blender" and not blender: raise RuntimeError("Blender is not installed. In Kaggle, run: apt-get update && apt-get install -y blender")
     use_blender=renderer=="blender" or (renderer=="auto" and bool(blender))
-    if renderer not in ("auto","blender","cards"): raise ValueError("renderer must be auto, blender, or cards")
     for i,s in enumerate(job["scenes"]):
         dest=frames/f"scene_{i:03}.png"
         if use_blender:
@@ -164,6 +168,8 @@ def run_queue(output_dir,limit=1,path=None,quality="1080p",voice="none",story_ba
             results.append({"id":jid,"error":str(e)})
     return results
 def daily_two(output_dir,minutes=8,path=None,quality="1080p",voice="none",story_backend="local",renderer="auto"):
+    if renderer == "remotion-demo": raise ValueError("The archive contains one fixed short demo, so it cannot produce two different daily stories. Use auto or blender.")
     stamp=datetime.now().strftime("%Y%m%d")
     ids=[enqueue(f"Daily Signal {stamp} A",minutes,path),enqueue(f"Daily Signal {stamp} B",minutes,path)]
     return ids,run_queue(output_dir,limit=2,path=path,quality=quality,voice=voice,story_backend=story_backend,renderer=renderer)
+
