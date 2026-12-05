@@ -37,6 +37,38 @@ python -m ai_roblox_studio.cli --title "The Lost Signal" --minutes 0.1 --output 
 
 لإجبار استخدام Blender بعد تثبيته، أضف `--renderer blender`. اختيار `auto` يستخدم Blender عند توفره، وإلا يرجع إلى بطاقات 2D. `cards` يختار البطاقات صراحةً.
 
+### محرك Remotion الموجود في الأرشيف
+
+أضفنا اختيار `remotion-demo` لعرض المشهد المسبق من `roblox-engine.7z`. هذا المحرك يرندر قصة الأرشيف الجاهزة فقط: نحو 39 ثانية، عمودي 1080×1920، مع شخصيات R6 وحركة كاميرا. لا يمرر عنوان Gradio أو القصة التي يولدها المشروع إلى المشهد، ولا ينتج أفلام 8–10 دقائق أو مهمتين مختلفتين؛ لذلك لا تستخدمه مع `--daily-two`. Blender يبقى محرك إنشاء القصة الحالي.
+
+الأرشيف كبير ولا يُرفع إلى GitHub مع كود المشروع. ارفعه كـ Kaggle Dataset خاص بك، ثم في الدفتر أضف خلية الإعداد التالية بعد تثبيت FFmpeg وBlender. غيّر مسار `ENGINE_ARCHIVE` ليتطابق مع اسم Dataset في حسابك:
+
+```python
+import os, subprocess
+
+ENGINE_ARCHIVE = "/kaggle/input/roblox-engine/roblox-engine.7z"  # عدّل اسم Dataset هنا
+ENGINE_PARENT = "/kaggle/working/roblox-engine"
+subprocess.run(["apt-get", "update", "-qq"], check=True)
+subprocess.run(["apt-get", "install", "-y", "p7zip-full", "nodejs", "npm"], check=True)
+subprocess.run([
+    "7z", "x", ENGINE_ARCHIVE, f"-o{ENGINE_PARENT}", "-y",
+    "-xr!node_modules", "-xr!out", "-xr!models", "-xr!.agents", "-xr!AGENTS.md",
+], check=True)
+ENGINE_DIR = f"{ENGINE_PARENT}/roblox-remotion"
+subprocess.run(["npm", "ci"], cwd=ENGINE_DIR, check=True)
+os.environ["ROBLOX_REMOTION_DIR"] = ENGINE_DIR
+```
+
+بعدها شغّل `app.py` واختر `remotion-demo`، أو من الطرفية:
+
+```bash
+python -m ai_roblox_studio.cli --renderer remotion-demo --output /kaggle/working/roblox_outputs
+```
+
+تظهر النتيجة في مشغل الفيديو وتُحفظ في مجلد المخرجات. ملف الأرشيف نفسه يبقى في Kaggle Dataset؛ الملفات المستخرجة وحزم Node والنتيجة في `/kaggle/working` مؤقتة. أعد تشغيل خلية الإعداد بعد بدء جلسة Kaggle جديدة. هذه الطريقة لا تحفظ الملف الناتج بعد انتهاء الجلسة؛ وجّه `OUTPUT_DIR` إلى تخزين دائم مركب إذا أردت الاحتفاظ به.
+
+لم أجد في الأرشيف ترخيصاً رئيسياً واضحاً، ولم أتحقق من ترخيص ملفاته الصوتية أو نموذج الصوت. راجع حقوقها قبل نشر الفيديو. نستبعد `node_modules` و`out` و`models` أثناء الاستخراج: Remotion يعيد تثبيت حزم النظام المناسب عبر `npm ci`، والعرض الجاهز لا يحتاج نموذج Kokoro. تبقى ملفات القصة والبيئات والصوت المرفق؛ افحص ترخيص الصوت قبل النشر.
+
 لإضافة مهمتين يوميتين وتشغيلهما بالتتابع:
 
 ```bash
@@ -65,3 +97,4 @@ python -m ai_roblox_studio.cli --daily-two --minutes 8 --output "$OUTPUT_DIR"
 ## التحقق
 
 شُغّل المسار السابق ببطاقات 2D بعينة قصيرة عبر FFmpeg للتحقق من تكوين MP4 وSRT والمراجع وسجل المهمة، كما أُنشئت عينة 3 ثوانٍ بدقة 1920×1080 وتأكد ترميز H.264. محرك Blender أضيف بعد ذلك ولم يُختبر بعد في بيئة Kaggle؛ هذا لا يثبت أداء رندر 8–10 دقائق أو تحريك الشخصيات أو مزامنة الشفاه أو التشغيل المجدول.
+
