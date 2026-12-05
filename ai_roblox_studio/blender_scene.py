@@ -104,8 +104,10 @@ def build(data, output):
     light("soft fill",(1,-4,3),(.72,.86,1),350,4,(0,0,1.7))
     camdata=bpy.data.cameras.new("story camera"); cam=bpy.data.objects.new("story camera",camdata); scene.collection.objects.link(cam)
     cam.location=(.0,-8.5,3.4); aim(cam,(0,0,1.55)); camdata.lens=48 if s.get("shot_type")=="wide" else 56; scene.camera=cam
-    scene.render.engine="CYCLES"; scene.cycles.samples=20; scene.cycles.device="CPU"
-    scene.cycles.use_denoising=True
+    scene.render.engine="CYCLES"; scene.cycles.samples=32; scene.cycles.device="CPU"
+    # Kaggle's distro Blender can be compiled without OpenImageDenoiser (OIDN).
+    # Keep denoising off so the renderer works across those builds.
+    scene.cycles.use_denoising=False
     preview=data.get("quality")=="preview"
     scene.render.resolution_x=640 if preview else 1920; scene.render.resolution_y=360 if preview else 1080; scene.render.resolution_percentage=100
     scene.render.image_settings.file_format="PNG"; scene.render.film_transparent=False
@@ -121,3 +123,4 @@ def main():
     build(data,a.output)
 
 if __name__=="__main__": main()
+
