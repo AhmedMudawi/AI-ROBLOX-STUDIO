@@ -10,6 +10,7 @@
 | القصة وتقسيم اللقطات | قالب محلي حتمي، ومحول OpenAI اختياري | `pip install -r requirements-openai.txt` ثم `OPENAI_API_KEY` |
 | مراجع الشخصيات والبيئات | رسوم أصلية مولدة إجرائياً | لا أصول خارجية ولا أوزان نماذج |
 | المشاهد والحركة | لقطات Blender ثلاثية الأبعاد اختيارية مع مطر/نار/وهج؛ FFmpeg لحركة الكاميرا | يتطلب تثبيت Blender؛ اللقطات ذات أوضاع ثابتة وليست تحريك جسم كامل |
+| Remotion Shorts | قصة R6 قصيرة مخصصة مع حركة جسم وكاميرا وكابشن | يحتاج الأرشيف ونموذج Kokoro؛ لم يُرندر بعد في Kaggle |
 | الحوار والصوت | نغمة إجرائية منخفضة افتراضياً؛ Edge TTS اختياري ومدمج في MP4 | `pip install -r requirements-tts.txt`؛ يتطلب الشبكة ومراجعة الشروط؛ لا مزامنة شفاه |
 | الموسيقى | نغمة جوية إجرائية بسيطة | ليست موسيقى مؤلفة؛ لا ملفات خارجية؛ مرخصة وفق MIT مثل الكود |
 | كابشن وترجمة | SRT إنجليزي مولد من نص المشاهد | الترجمة العربية تحتاج مزود ترجمة API أو تحريراً |
@@ -37,9 +38,11 @@ python -m ai_roblox_studio.cli --title "The Lost Signal" --minutes 0.1 --output 
 
 لإجبار استخدام Blender بعد تثبيته، أضف `--renderer blender`. اختيار `auto` يستخدم Blender عند توفره، وإلا يرجع إلى بطاقات 2D. `cards` يختار البطاقات صراحةً.
 
-### محرك Remotion الموجود في الأرشيف
+### محرك Remotion والقصة المخصصة
 
-أضفنا اختيار `remotion-demo` لعرض المشهد المسبق من `roblox-engine.7z`. هذا المحرك يرندر قصة الأرشيف الجاهزة فقط: نحو 39 ثانية، عمودي 1080×1920، مع شخصيات R6 وحركة كاميرا. لا يمرر العنوان أو المدة أو القصة التي يولدها المشروع إلى المشهد؛ خياري الجودة والصوت لا يغيران هذا العرض. ولا ينتج أفلام 8–10 دقائق أو مهمتين مختلفتين، لذلك لا تستخدمه مع `--daily-two`. Blender يبقى محرك إنشاء القصة الحالي.
+أضفنا اختيار `remotion-demo` لعرض المشهد الجاهز من الأرشيف (نحو 39 ثانية)، و`remotion-story` لإنتاج القصة المخصصة [The Shadow That Ran](stories/the_shadow_that_ran.py) عبر خط إنتاج Remotion الأصلي. القصة 9:16 عمودية، فيها 16 نبضة سردية وحركة R6 وتعليق صوتي وكابشن ومؤثرات مولدة؛ لا تستخدم موسيقى الأرشيف. أضفنا نسخة الدليل المرفق في [docs/roblox-shorts-director.SKILL.md](docs/roblox-shorts-director.SKILL.md).
+
+`remotion-demo` يبقى قصة ثابتة. `remotion-story` يستخدم ملف القصة المذكور؛ حقول العنوان والمدة والصوت في Gradio لا تغيّر هذا الملف بعد. الخياران مخصصان لفيديو قصير، ولا ينتجان أفلام 8–10 دقائق أو مهمتين مختلفتين، لذلك لا تستخدمهما مع `--daily-two`. Blender يبقى مسار الفيديوهات المخصصة الحالي في المشروع.
 
 الأرشيف كبير ولا يُرفع إلى GitHub مع كود المشروع. ارفعه كـ Kaggle Dataset خاص بك، ثم في الدفتر أضف خلية الإعداد التالية بعد تثبيت FFmpeg وBlender. غيّر مسار `ENGINE_ARCHIVE` ليتطابق مع اسم Dataset في حسابك:
 
@@ -52,10 +55,11 @@ subprocess.run(["apt-get", "update", "-qq"], check=True)
 subprocess.run(["apt-get", "install", "-y", "p7zip-full", "nodejs", "npm"], check=True)
 subprocess.run([
     "7z", "x", ENGINE_ARCHIVE, f"-o{ENGINE_PARENT}", "-y",
-    "-xr!node_modules", "-xr!out", "-xr!models", "-xr!.agents", "-xr!AGENTS.md",
+    "-xr!node_modules", "-xr!out", "-xr!.agents", "-xr!AGENTS.md", "-xr!music", "-xr!references",
 ], check=True)
 ENGINE_DIR = f"{ENGINE_PARENT}/roblox-remotion"
 subprocess.run(["npm", "ci"], cwd=ENGINE_DIR, check=True)
+subprocess.run(["pip", "install", "kokoro-onnx"], check=True)
 os.environ["ROBLOX_REMOTION_DIR"] = ENGINE_DIR
 ```
 
@@ -65,9 +69,17 @@ os.environ["ROBLOX_REMOTION_DIR"] = ENGINE_DIR
 python -m ai_roblox_studio.cli --renderer remotion-demo --output /kaggle/working/roblox_outputs
 ```
 
+لإنتاج القصة المكتوبة في المشروع، اختر `remotion-story` أو شغّل:
+
+```bash
+python -m ai_roblox_studio.cli --renderer remotion-story --output /kaggle/working/roblox_outputs
+```
+
+هذا المسار يستدعي `scripts/make_short.py` مع معاينة اللقطات ثم MP4. يتطلب نموذجَي `kokoro-v1.0.onnx` و`voices-v1.0.bin` المرفقين بالأرشيف وحزمة `kokoro-onnx`. يعيد ملفات المعاينة إلى جانب MP4. إذا فشل فحص المشاهد أو الكادرات، لن يصدر MP4؛ راجع تقرير الخلية وصور المعاينة.
+
 تظهر النتيجة في مشغل الفيديو وتُحفظ في مجلد المخرجات. ملف الأرشيف نفسه يبقى في Kaggle Dataset؛ الملفات المستخرجة وحزم Node والنتيجة في `/kaggle/working` مؤقتة. أعد تشغيل خلية الإعداد بعد بدء جلسة Kaggle جديدة. هذه الطريقة لا تحفظ الملف الناتج بعد انتهاء الجلسة؛ وجّه `OUTPUT_DIR` إلى تخزين دائم مركب إذا أردت الاحتفاظ به.
 
-لم أجد في الأرشيف ترخيصاً رئيسياً واضحاً، ولم أتحقق من ترخيص ملفاته الصوتية أو نموذج الصوت. راجع حقوقها قبل نشر الفيديو. نستبعد `node_modules` و`out` و`models` أثناء الاستخراج: Remotion يعيد تثبيت حزم النظام المناسب عبر `npm ci`، والعرض الجاهز لا يحتاج نموذج Kokoro. تبقى ملفات القصة والبيئات والصوت المرفق؛ افحص ترخيص الصوت قبل النشر.
+لم أجد في الأرشيف ترخيصاً رئيسياً واضحاً. لا نستخرج مجلد الموسيقى أو المراجع ولا نستخدمها في القصة الجديدة؛ لكنها تستخدم صوت Kokoro الموجود في الأرشيف. تحقق من حقوق نموذج الصوت والملفات الصوتية قبل النشر. نستبعد `node_modules` و`out` لإعادة تثبيت حزم مناسبة لـ Kaggle عبر `npm ci`، بينما نحتاج `models` لتوليد التعليق الصوتي للقصة. لم أشغّل رندر القصة حتى الآن.
 
 لإضافة مهمتين يوميتين وتشغيلهما بالتتابع:
 
