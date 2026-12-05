@@ -21,7 +21,7 @@ with gr.Blocks(title="AI Roblox Studio") as demo:
         minutes=gr.Number(label="المدة بالدقائق (العينة: 0.1)",value=0.1,minimum=0.05,maximum=10)
         quality=gr.Dropdown(["preview","1080p"],value="preview",label="الجودة")
         voice=gr.Dropdown(["none","edge"],value="none",label="التعليق الصوتي (edge يتطلب اتصالاً)")
-        renderer=gr.Dropdown(["auto","blender","cards","remotion-demo"],value="auto",label="محرك المشاهد",info="remotion-demo يعرض القصة التجريبية الثابتة المرفقة، 39 ثانية عمودي 9:16.")
+        renderer=gr.Dropdown(["auto","blender","cards","remotion-demo"],value="auto",label="محرك المشاهد",info="remotion-demo يعرض القصة الثابتة المرفقة (39 ثانية، عمودي 9:16)؛ لا تتغير بالعنوان أو خيارات الجودة والصوت.")
     with gr.Row():
         preview_btn=gr.Button("معاينة القصة")
         run_btn=gr.Button("إنشاء MP4")
